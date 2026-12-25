@@ -48,16 +48,16 @@ Each team will receive an OpenAI API key to use AI features inside the applicati
 
 | Team | API Key |
 |------|--------|
-| Team 1 | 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 |
-| Team 2 | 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 |
-| Team 3 | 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 |
-| Team 4 | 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 |
-| Team 5 | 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 |
-| Team 6 | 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 |
-| Team 7 | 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 |
-| Team 8 | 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 |
-| Team 9 | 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 |
-| Team 10 | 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 |
+| Team 1 | <YOUR_TEAM_API_KEY> |
+| Team 2 | <YOUR_TEAM_API_KEY> |
+| Team 3 | <YOUR_TEAM_API_KEY> |
+| Team 4 | <YOUR_TEAM_API_KEY> |
+| Team 5 | <YOUR_TEAM_API_KEY> |
+| Team 6 | <YOUR_TEAM_API_KEY> |
+| Team 7 | <YOUR_TEAM_API_KEY> |
+| Team 8 | <YOUR_TEAM_API_KEY> |
+| Team 9 | <YOUR_TEAM_API_KEY> |
+| Team 10 | <YOUR_TEAM_API_KEY> |
 
 These keys are required to test AI-powered features.
 
