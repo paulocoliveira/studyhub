@@ -4,7 +4,7 @@ from datetime import timedelta
 from unittest.mock import patch, MagicMock
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -464,3 +464,32 @@ class BugVerificationTests(TestCase):
             # because the view uses Category.objects.all() instead of
             # Category.objects.filter(user=request.user)
             self.assertIn('DevOps', category_names_passed)
+
+
+class OpenAIParametersTest(TestCase):
+    """Parameters sent to OpenAI, with a fake client (no network)."""
+
+    def _sent(self, call):
+        user = MagicMock(ai_provider='openai', ai_api_key='fake-test-key')
+        with patch('insights.services.openai_sdk.OpenAI') as client:
+            create = client.return_value.chat.completions.create
+            create.return_value.choices[0].message.content = 'ok'
+            self.assertEqual(call(AIService(user=user)), 'ok')
+        return create.call_args.kwargs
+
+    @override_settings(OPENAI_MODEL='gpt-6-luna')
+    def test_both_calls_use_the_new_parameters(self):
+        messages = [{'role': 'user', 'content': 'hi'}]
+        for call, limit in ((lambda s: s._call_ai('hi'), 2500),
+                            (lambda s: s._call_ai_messages(messages, max_tokens=600), 2600)):
+            sent = self._sent(call)
+            self.assertEqual(sent['model'], 'gpt-6-luna')
+            self.assertEqual(sent['max_completion_tokens'], limit)
+            self.assertEqual(sent['reasoning_effort'], 'low')
+            self.assertNotIn('max_tokens', sent)
+
+    @override_settings(OPENAI_MODEL='model-x')
+    def test_model_comes_from_settings(self):
+        sent = self._sent(lambda s: s._call_ai('hi'))
+        self.assertEqual(sent['model'], 'model-x')
+        self.assertNotIn('reasoning_effort', sent)

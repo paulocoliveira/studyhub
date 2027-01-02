@@ -83,7 +83,8 @@ def check_rate_limit(session, action_key, max_calls=10, window_seconds=3600):
 
 class AIService:
     ANTHROPIC_MODEL = 'claude-haiku-4-5-20251001'
-    OPENAI_MODEL = 'gpt-4o-mini'
+    # Reasoning tokens count against max_completion_tokens, so OpenAI needs extra room.
+    OPENAI_REASONING_HEADROOM = 2000
 
     def __init__(self, user=None):
         self.user = user
@@ -93,6 +94,13 @@ class AIService:
             api_key = getattr(settings, 'ANTHROPIC_API_KEY', '')
         self.api_key = api_key
 
+    def _openai_params(self, visible_tokens):
+        model = settings.OPENAI_MODEL
+        params = {'model': model, 'max_completion_tokens': visible_tokens + self.OPENAI_REASONING_HEADROOM}
+        if model.startswith(('gpt-5', 'gpt-6')):
+            params['reasoning_effort'] = 'low'
+        return params
+
     def _call_ai(self, prompt: str) -> str | None:
         """Send a prompt to the configured AI provider. Returns text or None on failure."""
         if not self.api_key:
@@ -101,9 +109,8 @@ class AIService:
             if self.provider == 'openai':
                 client = openai_sdk.OpenAI(api_key=self.api_key)
                 response = client.chat.completions.create(
-                    model=self.OPENAI_MODEL,
                     messages=[{'role': 'user', 'content': prompt}],
-                    max_tokens=500,
+                    **self._openai_params(500),
                 )
                 return response.choices[0].message.content.strip()
             else:
@@ -162,9 +169,8 @@ class AIService:
                 msgs.extend(messages)
                 client = openai_sdk.OpenAI(api_key=self.api_key)
                 response = client.chat.completions.create(
-                    model=self.OPENAI_MODEL,
                     messages=msgs,
-                    max_tokens=max_tokens,
+                    **self._openai_params(max_tokens),
                 )
                 return response.choices[0].message.content.strip()
             else:
