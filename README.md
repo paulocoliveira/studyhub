@@ -67,6 +67,7 @@ The application will be available at http://localhost:8000.
 | `DEBUG` | No | `True` | Set to `False` in production |
 | `ALLOWED_HOSTS` | No | `localhost,127.0.0.1` | Comma-separated list of allowed hostnames |
 | `ANTHROPIC_API_KEY` | No | _(empty)_ | API key for Anthropic Claude — AI features are disabled without it |
+| `OPENAI_MODEL` | No | `gpt-6-luna` | OpenAI model, used when a user selects OpenAI in settings |
 
 ## Screenshots
 

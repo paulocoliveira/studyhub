@@ -158,3 +158,4 @@ AUTHENTICATION_BACKENDS = ['users.backends.EmailBackend']
 
 # AI
 ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
+OPENAI_MODEL = os.environ.get('OPENAI_MODEL') or 'gpt-6-luna'
